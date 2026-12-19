@@ -28,29 +28,22 @@ TaskFlow started as a learning project. I built it to practice front-end fundame
 - **Data modelling:** extending the task object with tags, subtasks and flags without breaking older saved data.
 - **Security basics:** escaping user input before rendering it as HTML.
 - **Accessibility:** keyboard shortcuts, visible focus states, ARIA labels and reduced motion support.
-- **Git and GitHub:** committing changes, pushing updates, and publishing the app with GitHub Pages.
 
 ## Features
 
-- Add, edit, complete and delete tasks
-- Priorities (high, medium, low) and categories (pick a default or type your own)
-- Due dates with an optional due time and automatic overdue highlighting
-- Optional notes for every task
-- Subtasks and checklists with live progress (for example 2/5 done)
-- Tags: add several per task and click one to filter
-- Browser reminders when a task is due (see below)
-- Recurring tasks (daily, weekly or monthly): completing one creates the next automatically
-- Drag and drop reordering with a handle, or with the arrow keys for keyboard users
-- Installable as an app (PWA) and works offline
-- Live search and filters: All, Active, Completed, High Priority, Overdue
-- Sorting by manual order, newest, oldest, priority, A to Z or due date
+- Add, edit, complete and delete tasks, with undo after deleting
+- Priorities, custom categories and tags
+- Due dates and times with overdue highlighting
+- Notes, subtasks and checklists with live progress
+- Recurring tasks (daily, weekly or monthly)
+- Drag and drop reordering, with keyboard support
+- Browser reminders when a task is due
+- Search, filters and sorting
 - Progress bar and live statistics
-- Undo after deleting a task
-- Dark mode (follows your system, remembers your choice)
+- Dark mode, saved in your browser
 - Export and import your tasks as a JSON backup
-- Keyboard friendly: press `/` to search, `Enter` to add
-- Responsive layout and reduced motion support
-- Data is saved automatically with `localStorage`
+- Installable as an app (PWA) and works offline
+- Responsive and keyboard friendly
 
 ## Project structure
 
