@@ -2,459 +2,42 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>TaskFlow — To-Do List</title>
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TaskFlow: a fast, offline-friendly to-do list with priorities, categories, due dates, notes and dark mode." />
+  <title>TaskFlow | To-Do List</title>
 
-    :root {
-      --bg:        #f0f4ff;
-      --surface:   #ffffff;
-      --surface2:  #f7f9ff;
-      --border:    #dde3f5;
-      --accent:    #4f6ef7;
-      --accent-h:  #3a56e0;
-      --accent-lt: #eef1fe;
-      --red:       #ef4444;
-      --red-lt:    #fef2f2;
-      --green:     #22c55e;
-      --green-lt:  #f0fdf4;
-      --amber:     #f59e0b;
-      --amber-lt:  #fffbeb;
-      --sky:       #0ea5e9;
-      --sky-lt:    #f0f9ff;
-      --text:      #111827;
-      --text-2:    #374151;
-      --muted:     #9ca3af;
-      --done-clr:  #d1d5db;
-      --radius:    14px;
-      --shadow:    0 4px 24px rgba(79,110,247,0.10), 0 1px 4px rgba(0,0,0,0.06);
-      --shadow-sm: 0 1px 6px rgba(0,0,0,0.07);
-    }
+  <!-- -- PWA setup -- -->
+  <meta name="theme-color" content="#4f6ef7" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="assets/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
 
-    body {
-      font-family: 'Inter', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 48px 16px 80px;
-      position: relative;
-      overflow-x: hidden;
-    }
-
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(79,110,247,0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(79,110,247,0.04) 1px, transparent 1px);
-      background-size: 40px 40px;
-      pointer-events: none;
-    }
-
-    /* Header */
-    header {
-      text-align: center;
-      margin-bottom: 36px;
-      animation: fadeDown 0.55s ease both;
-    }
-    .header-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--accent-lt);
-      border: 1px solid #c7d0fc;
-      border-radius: 30px;
-      padding: 5px 14px;
-      font-size: 0.73rem;
-      font-weight: 600;
-      color: var(--accent);
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      margin-bottom: 14px;
-    }
-    .header-badge span {
-      width: 7px; height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      display: inline-block;
-    }
-    header h1 {
-      font-family: 'Sora', sans-serif;
-      font-size: clamp(2.2rem, 5.5vw, 3.4rem);
-      font-weight: 800;
-      letter-spacing: -1.5px;
-      color: var(--text);
-      line-height: 1.08;
-    }
-    header h1 em {
-      font-style: normal;
-      color: var(--accent);
-    }
-    header p {
-      color: var(--muted);
-      font-size: 0.97rem;
-      margin-top: 8px;
-    }
-
-    /* Stats */
-    .stats {
-      display: flex;
-      gap: 12px;
-      margin-bottom: 28px;
-      animation: fadeDown 0.55s 0.08s ease both;
-    }
-    .stat {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 22px;
-      text-align: center;
-      min-width: 90px;
-      box-shadow: var(--shadow-sm);
-    }
-    .stat-num        { font-family: 'Sora', sans-serif; font-size: 1.7rem; font-weight: 700; color: var(--accent); line-height: 1; }
-    .stat-num.s-done { color: var(--green); }
-    .stat-num.s-left { color: var(--amber); }
-    .stat-label      { font-size: 0.71rem; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.09em; font-weight: 600; }
-
-    /* Card */
-    .card {
-      width: 100%;
-      max-width: 660px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      overflow: hidden;
-      animation: fadeUp 0.55s 0.12s ease both;
-    }
-
-    /* Card header stripe */
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 18px 24px;
-      background: linear-gradient(135deg, var(--accent) 0%, #6c83f9 100%);
-    }
-    .card-header-title { font-family: 'Sora', sans-serif; font-size: 0.95rem; font-weight: 700; color: #fff; letter-spacing: -0.3px; }
-    .card-header-sub   { font-size: 0.78rem; color: rgba(255,255,255,0.72); margin-top: 2px; }
-    .card-header-pct   { font-family: 'Sora', sans-serif; font-size: 2rem; font-weight: 800; color: #fff; }
-
-    /* Progress */
-    .progress-bar  { height: 5px; background: rgba(255,255,255,0.25); overflow: hidden; }
-    .progress-fill {
-      height: 100%;
-      background: rgba(255,255,255,0.88);
-      border-radius: 0 999px 999px 0;
-      transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
-      width: 0%;
-    }
-
-    /* Input area */
-    .input-area { padding: 20px 22px; border-bottom: 1px solid var(--border); background: var(--surface2); }
-    .input-row  { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
-
-    #task-input {
-      flex: 1;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      color: var(--text);
-      font-family: 'Inter', sans-serif;
-      font-size: 0.95rem;
-      padding: 11px 16px;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    #task-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,110,247,0.12); }
-    #task-input::placeholder { color: var(--muted); }
-
-    .options-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
-    select, #due-date {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      color: var(--text-2);
-      font-family: 'Inter', sans-serif;
-      font-size: 0.83rem;
-      padding: 8px 11px;
-      outline: none;
-      cursor: pointer;
-      transition: border-color 0.2s;
-    }
-    select:focus, #due-date:focus { border-color: var(--accent); }
-    #due-date::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.5; }
-
-    .btn-add {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 11px 22px;
-      font-family: 'Sora', sans-serif;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.18s, transform 0.1s, box-shadow 0.18s;
-      white-space: nowrap;
-      box-shadow: 0 2px 12px rgba(79,110,247,0.28);
-    }
-    .btn-add:hover  { background: var(--accent-h); box-shadow: 0 4px 18px rgba(79,110,247,0.38); }
-    .btn-add:active { transform: scale(0.97); }
-
-    /* Notes textarea in input area */
-    .notes-row {
-      margin-top: 8px;
-      overflow: hidden;
-      max-height: 0;
-      opacity: 0;
-      transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.3s ease;
-    }
-    .notes-row.open { max-height: 120px; opacity: 1; }
-    #task-notes {
-      width: 100%;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      color: var(--text);
-      font-family: 'Inter', sans-serif;
-      font-size: 0.88rem;
-      padding: 10px 14px;
-      outline: none;
-      resize: none;
-      height: 80px;
-      transition: border-color 0.2s, box-shadow 0.2s;
-      line-height: 1.5;
-    }
-    #task-notes:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,110,247,0.12); }
-    #task-notes::placeholder { color: var(--muted); }
-
-    .btn-notes-toggle {
-      background: transparent;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      color: var(--text-2);
-      font-family: 'Inter', sans-serif;
-      font-size: 0.83rem;
-      font-weight: 500;
-      padding: 8px 12px;
-      cursor: pointer;
-      transition: all 0.18s;
-      display: flex; align-items: center; gap: 5px;
-    }
-    .btn-notes-toggle:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-lt); }
-    .btn-notes-toggle.active { border-color: var(--accent); color: var(--accent); background: var(--accent-lt); }
-    .btn-notes-toggle svg { width: 14px; height: 14px; }
-
-    /* Inline notes panel on task card */
-    .task-notes-panel {
-      margin-top: 8px;
-      background: var(--surface2);
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      max-height: 0;
-      opacity: 0;
-      transition: max-height 0.3s ease, opacity 0.25s ease;
-    }
-    .task-notes-panel.open { max-height: 300px; opacity: 1; }
-    .task-notes-panel-inner { padding: 12px 14px; }
-    .task-notes-label {
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-    .task-notes-view {
-      font-size: 0.875rem;
-      color: var(--text-2);
-      line-height: 1.55;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .task-notes-edit {
-      width: 100%;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      color: var(--text);
-      font-family: 'Inter', sans-serif;
-      font-size: 0.875rem;
-      padding: 9px 12px;
-      outline: none;
-      resize: none;
-      height: 80px;
-      transition: border-color 0.2s;
-      line-height: 1.5;
-      display: none;
-    }
-    .task-notes-edit:focus { border-color: var(--accent); }
-    .task-notes-edit.visible { display: block; }
-    .task-notes-actions {
-      display: flex; gap: 6px; margin-top: 8px; justify-content: flex-end;
-    }
-    .btn-note-save, .btn-note-cancel {
-      border-radius: 7px; font-family: 'Inter', sans-serif; font-size: 0.78rem;
-      font-weight: 600; padding: 5px 13px; cursor: pointer; transition: all 0.15s;
-    }
-    .btn-note-save   { background: var(--accent); color: #fff; border: none; }
-    .btn-note-save:hover { background: var(--accent-h); }
-    .btn-note-cancel { background: transparent; border: 1.5px solid var(--border); color: var(--muted); }
-    .btn-note-cancel:hover { border-color: var(--red); color: var(--red); }
-
-    .has-notes-dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--accent); display: inline-block; margin-left: 2px; vertical-align: middle;
-    }
-
-    /* Filter bar */
-    .filter-bar {
-      display: flex; gap: 6px; padding: 14px 22px;
-      border-bottom: 1px solid var(--border);
-      flex-wrap: wrap; align-items: center;
-    }
-    .filter-btn {
-      background: transparent;
-      border: 1.5px solid var(--border);
-      border-radius: 20px;
-      color: var(--muted);
-      font-family: 'Inter', sans-serif;
-      font-size: 0.8rem; font-weight: 500;
-      padding: 5px 14px;
-      cursor: pointer;
-      transition: all 0.18s;
-    }
-    .filter-btn:hover  { border-color: var(--accent); color: var(--accent); background: var(--accent-lt); }
-    .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-    .filter-spacer { flex: 1; }
-    .sort-select {
-      background: var(--surface); border: 1.5px solid var(--border); border-radius: 8px;
-      color: var(--text-2); font-family: 'Inter', sans-serif; font-size: 0.8rem;
-      padding: 5px 10px; outline: none; cursor: pointer;
-    }
-
-    /* Task list */
-    #task-list { list-style: none; padding: 8px 14px; min-height: 100px; }
-
-    .task-item {
-      display: flex; align-items: flex-start; gap: 12px;
-      padding: 13px 8px; border-radius: 10px;
-      transition: background 0.15s;
-      animation: slideIn 0.28s ease both;
-    }
-    .task-item:hover { background: var(--surface2); }
-    .task-item + .task-item { border-top: 1px solid var(--border); }
-    .task-item.done .task-text { text-decoration: line-through; color: var(--done-clr); }
-    .task-item.done .task-meta { opacity: 0.45; }
-
-    /* Checkbox */
-    .task-check {
-      flex-shrink: 0; width: 22px; height: 22px;
-      border-radius: 6px; border: 2px solid var(--border);
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-      transition: border-color 0.18s, background 0.18s; margin-top: 1px;
-    }
-    .task-check:hover   { border-color: var(--accent); }
-    .task-check.checked { background: var(--accent); border-color: var(--accent); }
-    .task-check.checked svg { display: block; }
-    .task-check svg { display: none; width: 12px; height: 12px; }
-
-    .task-body { flex: 1; min-width: 0; }
-    .task-text { font-size: 0.95rem; font-weight: 500; color: var(--text); word-break: break-word; line-height: 1.45; }
-    .task-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; align-items: center; }
-
-    /* Badges */
-    .priority-badge { font-size: 0.68rem; font-weight: 700; padding: 2px 9px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.05em; }
-    .p-high   { background: var(--red-lt);  color: var(--red);  border: 1px solid #fca5a5; }
-    .p-medium { background: var(--amber-lt); color: #b45309;    border: 1px solid #fcd34d; }
-    .p-low    { background: var(--green-lt); color: #15803d;    border: 1px solid #86efac; }
-
-    .cat-badge  { font-size: 0.68rem; font-weight: 500; padding: 2px 9px; border-radius: 20px; background: var(--sky-lt); color: var(--sky); border: 1px solid #bae6fd; }
-    .due-badge  { font-size: 0.68rem; color: var(--muted); font-weight: 500; }
-    .due-badge.overdue { color: var(--red); font-weight: 700; }
-
-    /* Task actions */
-    .task-actions { display: flex; gap: 4px; opacity: 0; transition: opacity 0.15s; flex-shrink: 0; }
-    .task-item:hover .task-actions { opacity: 1; }
-    .icon-btn {
-      background: transparent; border: 1.5px solid var(--border); border-radius: 7px;
-      color: var(--muted); cursor: pointer; font-size: 0.75rem; font-family: 'Inter', sans-serif;
-      font-weight: 600; padding: 5px 10px; transition: all 0.15s; line-height: 1;
-    }
-    .icon-btn:hover      { border-color: var(--red);    color: var(--red);    background: var(--red-lt); }
-    .icon-btn.edit:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-lt); }
-
-    /* Empty state */
-    .empty-state { text-align: center; padding: 44px 20px; color: var(--muted); display: none; }
-    .empty-icon {
-      width: 52px; height: 52px; background: var(--accent-lt); border-radius: 14px;
-      display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;
-    }
-    .empty-icon svg { width: 26px; height: 26px; color: var(--accent); }
-    .empty-state p    { font-size: 0.9rem; font-weight: 500; color: var(--text-2); }
-    .empty-state span { font-size: 0.8rem; color: var(--muted); display: block; margin-top: 4px; }
-
-    /* Footer */
-    .footer-bar {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 22px; border-top: 1px solid var(--border); background: var(--surface2);
-    }
-    .footer-bar span { font-size: 0.82rem; color: var(--muted); font-weight: 500; }
-    .btn-clear {
-      background: transparent; border: 1.5px solid #fca5a5; border-radius: 8px;
-      color: var(--red); font-family: 'Inter', sans-serif; font-size: 0.82rem;
-      font-weight: 600; padding: 6px 14px; cursor: pointer; transition: all 0.18s;
-    }
-    .btn-clear:hover { background: var(--red-lt); }
-
-    /* Toast */
-    .toast {
-      position: fixed; bottom: 30px; left: 50%;
-      transform: translateX(-50%) translateY(80px);
-      background: var(--text); color: #fff; padding: 11px 24px; border-radius: 30px;
-      font-size: 0.85rem; font-weight: 500; box-shadow: 0 8px 32px rgba(0,0,0,0.18);
-      transition: transform 0.32s cubic-bezier(0.34,1.56,0.64,1); z-index: 1000; white-space: nowrap;
-    }
-    .toast.show { transform: translateX(-50%) translateY(0); }
-
-    /* Animations */
-    @keyframes fadeDown { from { opacity:0; transform:translateY(-16px); } to { opacity:1; transform:translateY(0); } }
-    @keyframes fadeUp   { from { opacity:0; transform:translateY(20px);  } to { opacity:1; transform:translateY(0); } }
-    @keyframes slideIn  { from { opacity:0; transform:translateX(-12px); } to { opacity:1; transform:translateX(0); } }
-    @keyframes pop      { 0%{transform:scale(1)} 50%{transform:scale(1.22)} 100%{transform:scale(1)} }
-
-    @media (max-width: 480px) {
-      .task-actions { opacity: 1; }
-      .stats .stat  { padding: 10px 14px; min-width: 74px; }
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
+  <!-- -- Theme toggle -- -->
+  <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+  </button>
+
+  <!-- -- Header -- -->
   <header>
-    <div class="header-badge"><span></span> Task Manager</div>
     <h1>Task<em>Flow</em></h1>
     <p>Plan your day. Stay focused. Get things done.</p>
   </header>
 
+  <!-- -- Stats -- -->
   <div class="stats">
     <div class="stat"><div class="stat-num" id="stat-total">0</div><div class="stat-label">Total</div></div>
     <div class="stat"><div class="stat-num s-done" id="stat-done">0</div><div class="stat-label">Done</div></div>
     <div class="stat"><div class="stat-num s-left" id="stat-left">0</div><div class="stat-label">Remaining</div></div>
   </div>
 
-  <div class="card">
+  <main class="card">
 
+    <!-- -- Card header and progress -- -->
     <div class="card-header">
       <div>
         <div class="card-header-title">My Tasks</div>
@@ -464,44 +47,48 @@
     </div>
     <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
 
+    <!-- -- New task form -- -->
     <div class="input-area">
       <div class="input-row">
         <input type="text" id="task-input" placeholder="What needs to be done?" maxlength="200" autocomplete="off" />
-        <button class="btn-add" onclick="addTask()">Add Task</button>
+        <button class="btn-add" id="add-btn">Add Task</button>
       </div>
       <div class="options-row">
-        <select id="priority-select">
+        <select id="priority-select" aria-label="Priority">
           <option value="medium">Medium Priority</option>
           <option value="high">High Priority</option>
           <option value="low">Low Priority</option>
         </select>
-        <select id="category-select">
-          <option value="General">General</option>
-          <option value="Study">Study</option>
-          <option value="Work">Work</option>
-          <option value="Personal">Personal</option>
-          <option value="Health">Health</option>
+        <input type="text" id="category-select" list="category-list" value="General" maxlength="30" placeholder="Category" aria-label="Category (pick or type your own)" title="Pick one or type your own category" />
+        <datalist id="category-list"></datalist>
+        <input type="date" id="due-date" aria-label="Due date" />
+        <input type="time" id="due-time" aria-label="Due time (optional)" title="Due time (optional)" />
+        <select id="repeat-select" aria-label="Repeat">
+          <option value="none">No repeat</option>
+          <option value="daily">Repeat daily</option>
+          <option value="weekly">Repeat weekly</option>
+          <option value="monthly">Repeat monthly</option>
         </select>
-        <input type="date" id="due-date" />
-        <button class="btn-notes-toggle" id="notes-toggle-btn" onclick="toggleNotesInput()" title="Add a note">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
-          </svg>
-          Add Note
-        </button>
+        <button class="btn-ghost" id="notes-toggle-btn" type="button">More details</button>
       </div>
       <div class="notes-row" id="notes-row">
-        <textarea id="task-notes" placeholder="Write a note or description for this task…" maxlength="500"></textarea>
+        <input type="text" id="task-tags" placeholder="Tags, separated by commas (e.g. urgent, home)" maxlength="120" autocomplete="off" />
+        <textarea id="task-notes" placeholder="Write a note or description for this task..." maxlength="500"></textarea>
+        <textarea id="task-subtasks" placeholder="Checklist: one subtask per line" maxlength="1000"></textarea>
       </div>
     </div>
 
+    <!-- -- Search, filters and sorting -- -->
     <div class="filter-bar">
-      <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
-      <button class="filter-btn" onclick="setFilter('active', this)">Active</button>
-      <button class="filter-btn" onclick="setFilter('done', this)">Completed</button>
-      <button class="filter-btn" onclick="setFilter('high', this)">High Priority</button>
+      <input type="search" id="search-input" class="search" placeholder="Search tasks ( press / )" aria-label="Search tasks" />
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="active">Active</button>
+      <button class="filter-btn" data-filter="done">Completed</button>
+      <button class="filter-btn" data-filter="high">High Priority</button>
+      <button class="filter-btn" data-filter="overdue">Overdue</button>
       <span class="filter-spacer"></span>
-      <select class="sort-select" onchange="setSortAndRender(this.value)">
+      <select class="sort-select" id="sort-select" aria-label="Sort tasks">
+        <option value="manual">Sort: Manual (drag)</option>
         <option value="newest">Sort: Newest</option>
         <option value="oldest">Sort: Oldest</option>
         <option value="priority">Sort: Priority</option>
@@ -510,264 +97,59 @@
       </select>
     </div>
 
+    <!-- -- Task list -- -->
     <ul id="task-list"></ul>
+    <p class="hint" id="drag-hint" hidden>To reorder tasks, choose "All", clear the search and sort by Manual.</p>
 
     <div class="empty-state" id="empty-state">
-      <div class="empty-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
-        </svg>
-      </div>
       <p id="empty-msg">No tasks yet</p>
-      <span>Add your first task using the input above</span>
+      <span id="empty-sub">Add your first task using the input above.</span>
     </div>
 
+    <!-- -- Footer actions -- -->
     <div class="footer-bar">
       <span id="footer-info">0 tasks remaining</span>
-      <button class="btn-clear" onclick="clearDone()">Clear Completed</button>
+      <div class="footer-actions">
+        <button class="btn-ghost" id="reminder-btn" title="Get a notification when a task is due">Reminders: Off</button>
+        <button class="btn-ghost" id="install-btn" hidden>Install app</button>
+        <button class="btn-ghost" id="export-btn">Export</button>
+        <button class="btn-ghost" id="import-btn">Import</button>
+        <input type="file" id="import-file" accept="application/json" hidden />
+        <button class="btn-clear" id="clear-btn">Clear Completed</button>
+      </div>
     </div>
+  </main>
 
-  </div>
+  <!-- -- Edit dialog -- -->
+  <dialog id="edit-dialog">
+    <form method="dialog" id="edit-form">
+      <h2>Edit task</h2>
+      <label>Task<input type="text" id="edit-text" maxlength="200" required /></label>
+      <div class="edit-grid">
+        <label>Priority
+          <select id="edit-priority"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
+        </label>
+        <label>Category
+          <input type="text" id="edit-category" list="category-list" maxlength="30" />
+        </label>
+        <label>Due date<input type="date" id="edit-due" /></label>
+        <label>Due time<input type="time" id="edit-time" /></label>
+        <label>Repeat
+          <select id="edit-repeat"><option value="none">None</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>
+        </label>
+      </div>
+      <label>Tags (comma separated)<input type="text" id="edit-tags" maxlength="120" /></label>
+      <label>Checklist (one item per line)<textarea id="edit-subtasks" maxlength="1000"></textarea></label>
+      <label>Note<textarea id="edit-notes" maxlength="500"></textarea></label>
+      <div class="dialog-actions">
+        <button type="button" class="btn-ghost" id="edit-cancel">Cancel</button>
+        <button type="submit" class="btn-add">Save changes</button>
+      </div>
+    </form>
+  </dialog>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>
-  let tasks    = JSON.parse(localStorage.getItem('taskflow-tasks') || '[]');
-  let filter   = 'all';
-  let sortMode = 'newest';
-
-  function save() { localStorage.setItem('taskflow-tasks', JSON.stringify(tasks)); }
-
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2200);
-  }
-
-  function formatDate(str) {
-    if (!str) return '';
-    const d = new Date(str + 'T00:00:00');
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  }
-
-  function isOverdue(str) {
-    if (!str) return false;
-    return new Date(str + 'T00:00:00') < new Date(new Date().toDateString());
-  }
-
-  const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 };
-
-  function getSorted() {
-    let list = [...tasks];
-    if      (filter === 'active') list = list.filter(t => !t.done);
-    else if (filter === 'done')   list = list.filter(t => t.done);
-    else if (filter === 'high')   list = list.filter(t => t.priority === 'high');
-    if      (sortMode === 'newest')   list.sort((a,b) => b.id - a.id);
-    else if (sortMode === 'oldest')   list.sort((a,b) => a.id - b.id);
-    else if (sortMode === 'priority') list.sort((a,b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority]);
-    else if (sortMode === 'alpha')    list.sort((a,b) => a.text.localeCompare(b.text));
-    else if (sortMode === 'due')      list.sort((a,b) => { if(!a.due&&!b.due)return 0; if(!a.due)return 1; if(!b.due)return -1; return a.due.localeCompare(b.due); });
-    return list;
-  }
-
-  function render() {
-    const list = getSorted();
-    const ul   = document.getElementById('task-list');
-    ul.innerHTML = '';
-
-    const total = tasks.length;
-    const done  = tasks.filter(t => t.done).length;
-    const left  = total - done;
-    const pct   = total ? Math.round(done / total * 100) : 0;
-
-    document.getElementById('stat-total').textContent    = total;
-    document.getElementById('stat-done').textContent     = done;
-    document.getElementById('stat-left').textContent     = left;
-    document.getElementById('progress-fill').style.width = pct + '%';
-    document.getElementById('card-pct').textContent      = pct + '%';
-    document.getElementById('card-sub').textContent      = total + ' task' + (total !== 1 ? 's' : '') + ' total';
-    document.getElementById('footer-info').textContent   = left + ' task' + (left !== 1 ? 's' : '') + ' remaining';
-
-    const empty = document.getElementById('empty-state');
-    document.getElementById('empty-msg').textContent = tasks.length === 0 ? 'No tasks yet' : 'No tasks match this filter';
-    empty.style.display = list.length === 0 ? 'block' : 'none';
-
-    list.forEach(task => {
-      const li = document.createElement('li');
-      li.className   = 'task-item' + (task.done ? ' done' : '');
-      li.dataset.id  = task.id;
-      const od = (!task.done && isOverdue(task.due)) ? ' overdue' : '';
-      li.innerHTML = `
-        <div class="task-check ${task.done ? 'checked' : ''}" onclick="toggleTask(${task.id})">
-          <svg viewBox="0 0 12 12" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="1.5,6 4.5,9 10.5,3"/>
-          </svg>
-        </div>
-        <div class="task-body">
-          <div class="task-text">${escHtml(task.text)}</div>
-          <div class="task-meta">
-            <span class="priority-badge p-${task.priority}">${task.priority}</span>
-            <span class="cat-badge">${escHtml(task.category)}</span>
-            ${task.due ? `<span class="due-badge${od}">${formatDate(task.due)}${od ? ' — Overdue' : ''}</span>` : ''}
-            ${task.notes ? '<span class="has-notes-dot" title="Has notes"></span>' : ''}
-          </div>
-          <div class="task-notes-panel" id="notes-panel-${task.id}">
-            <div class="task-notes-panel-inner">
-              <div class="task-notes-label">Note</div>
-              <div class="task-notes-view" id="notes-view-${task.id}" ondblclick="startNoteEdit(${task.id})" title="Double-click to edit">${task.notes ? escHtml(task.notes) : '<span style="color:var(--muted);font-style:italic;font-size:0.82rem">No note yet — double-click or use the Edit button below.</span>'}</div>
-              <div style="text-align:right;margin-top:4px"><button onclick="startNoteEdit(${task.id})" style="background:transparent;border:none;color:var(--accent);font-size:0.75rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;padding:0;" id="note-edit-link-${task.id}">Edit Note</button></div>
-              <textarea class="task-notes-edit" id="notes-edit-${task.id}" maxlength="500">${escHtml(task.notes || '')}</textarea>
-              <div class="task-notes-actions" id="notes-actions-${task.id}" style="display:none">
-                <button class="btn-note-cancel" onclick="cancelNoteEdit(${task.id})">Cancel</button>
-                <button class="btn-note-save" onclick="saveNote(${task.id})">Save Note</button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="task-actions">
-          <button class="icon-btn edit" onclick="toggleNotesPanel(${task.id})" title="View / edit note">Note</button>
-          <button class="icon-btn edit" onclick="editTask(${task.id})">Edit</button>
-          <button class="icon-btn" onclick="deleteTask(${task.id})">Delete</button>
-        </div>
-      `;
-      ul.appendChild(li);
-    });
-  }
-
-  function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
-  function addTask() {
-    const input = document.getElementById('task-input');
-    const text  = input.value.trim();
-    if (!text) { input.focus(); showToast('Please enter a task first'); return; }
-    const notesVal = document.getElementById('task-notes').value.trim();
-    tasks.unshift({ id: Date.now(), text, done: false,
-      priority: document.getElementById('priority-select').value,
-      category: document.getElementById('category-select').value,
-      due:      document.getElementById('due-date').value || '',
-      notes:    notesVal });
-    save();
-    input.value = '';
-    document.getElementById('due-date').value = '';
-    document.getElementById('task-notes').value = '';
-    closeNotesInput();
-    render();
-    showToast('Task added successfully');
-  }
-
-  function toggleTask(id) {
-    const t = tasks.find(t => t.id === id); if (!t) return;
-    t.done = !t.done; save(); render();
-    showToast(t.done ? 'Task marked as complete' : 'Task marked as active');
-    const c = document.querySelector(`[data-id="${id}"] .task-check`);
-    if (c) { c.style.animation='none'; c.offsetHeight; c.style.animation='pop 0.22s ease'; }
-  }
-
-  function deleteTask(id) {
-    if (!confirm('Delete this task?')) return;
-    tasks = tasks.filter(t => t.id !== id); save(); render();
-    showToast('Task deleted');
-  }
-
-  function editTask(id) {
-    const task = tasks.find(t => t.id === id); if (!task) return;
-    const newText = prompt('Edit task:', task.text);
-    if (newText === null) return;
-    const trimmed = newText.trim();
-    if (!trimmed) { showToast('Task cannot be empty'); return; }
-    task.text = trimmed; save(); render();
-    showToast('Task updated');
-  }
-
-  function clearDone() {
-    const count = tasks.filter(t => t.done).length;
-    if (!count) { showToast('No completed tasks to clear'); return; }
-    if (!confirm(`Remove ${count} completed task(s)?`)) return;
-    tasks = tasks.filter(t => !t.done); save(); render();
-    showToast(`Cleared ${count} completed task(s)`);
-  }
-
-  function setFilter(f, btn) {
-    filter = f;
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active'); render();
-  }
-
-  function setSortAndRender(val) { sortMode = val; render(); }
-
-  document.getElementById('task-input').addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
-
-  render();
-
-  // ── Notes input toggle ────────────────────────────────
-  function toggleNotesInput() {
-    const row = document.getElementById('notes-row');
-    const btn = document.getElementById('notes-toggle-btn');
-    const open = row.classList.toggle('open');
-    btn.classList.toggle('active', open);
-    if (open) document.getElementById('task-notes').focus();
-  }
-  function closeNotesInput() {
-    document.getElementById('notes-row').classList.remove('open');
-    document.getElementById('notes-toggle-btn').classList.remove('active');
-  }
-
-  // ── Notes panel on task ───────────────────────────────
-  function toggleNotesPanel(id) {
-    const panel = document.getElementById('notes-panel-' + id);
-    if (!panel) return;
-    const isOpen = panel.classList.toggle('open');
-    if (!isOpen) {
-      cancelNoteEdit(id);
-    } else {
-      const task = tasks.find(t => t.id === id);
-      if (!task) return;
-      const view = document.getElementById('notes-view-' + id);
-      if (view) view.style.display = 'block';
-      const edit = document.getElementById('notes-edit-' + id);
-      if (edit) edit.classList.remove('visible');
-      const actions = document.getElementById('notes-actions-' + id);
-      if (actions) actions.style.display = 'none';
-      // If no notes yet, go straight to edit mode
-      if (!task.notes) startNoteEdit(id);
-    }
-  }
-
-  function startNoteEdit(id) {
-    const view    = document.getElementById('notes-view-' + id);
-    const edit    = document.getElementById('notes-edit-' + id);
-    const actions = document.getElementById('notes-actions-' + id);
-    const link    = document.getElementById('note-edit-link-' + id);
-    if (view)    view.style.display = 'none';
-    if (link)    link.style.display = 'none';
-    if (edit)    { edit.classList.add('visible'); edit.focus(); }
-    if (actions) actions.style.display = 'flex';
-  }
-
-  function cancelNoteEdit(id) {
-    const task    = tasks.find(t => t.id === id);
-    const view    = document.getElementById('notes-view-' + id);
-    const edit    = document.getElementById('notes-edit-' + id);
-    const actions = document.getElementById('notes-actions-' + id);
-    const link    = document.getElementById('note-edit-link-' + id);
-    if (edit && task)  edit.value = task.notes || '';
-    if (view)    view.style.display = 'block';
-    if (link)    link.style.display = '';
-    if (edit)    edit.classList.remove('visible');
-    if (actions) actions.style.display = 'none';
-  }
-
-  function saveNote(id) {
-    const task = tasks.find(t => t.id === id); if (!task) return;
-    const edit = document.getElementById('notes-edit-' + id);
-    task.notes = edit ? edit.value.trim() : '';
-    save(); render();
-    // Re-open the panel after re-render
-    const panel = document.getElementById('notes-panel-' + id);
-    if (panel) panel.classList.add('open');
-    showToast('Note saved');
-  }
-</script>
+  <script src="script.js"></script>
 </body>
 </html>
